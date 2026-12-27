@@ -59,3 +59,17 @@ elif mid not in hist:
     st.warning("No failure history in training data: treat risk score with caution.")
 else:
     st.info("Failure history available. Score is still not a certainty.")
+st.subheader("Trends: last 72 hours")
+end = pd.Timestamp(day) + pd.Timedelta(hours=hour)
+g = df[(df.machineID == mid) & (df.datetime <= end)
+       & (df.datetime > end - pd.Timedelta("72h"))].set_index("datetime")
+if g.empty:
+    st.info("No data for this machine and time.")
+else:
+    st.caption("Risk score")
+    st.line_chart(g["risk"])
+    st.caption("Vibration")
+    st.line_chart(g["vibration"])
+
+st.subheader("Technician hours vs missed failures")
+st.bar_chart(pd.read_csv("at03_results.csv"), x="tech_hours_per_day", y="missed")
