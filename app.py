@@ -50,3 +50,12 @@ else:
             "audit_log.csv", mode="a", index=False,
             header=not os.path.exists("audit_log.csv"))
         st.success("Saved to audit log")
+st.subheader("Machine applicability check")
+hist = set(pd.read_csv("data/history.csv").machineID)
+mid = st.number_input("Machine ID", 1, 999, 1)
+if mid not in df.machineID.values:
+    st.warning("Unknown machine: no sensor or failure history. Model does not apply. Follow normal inspection schedule.")
+elif mid not in hist:
+    st.warning("No failure history in training data: treat risk score with caution.")
+else:
+    st.info("Failure history available. Score is still not a certainty.")
