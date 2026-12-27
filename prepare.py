@@ -25,7 +25,9 @@ t = t.merge(load("machines"), on="machineID").sort_values("datetime")
 mt = m[key].drop_duplicates().assign(last_maint=lambda d: d["datetime"]).sort_values("datetime")
 t = pd.merge_asof(t, mt, on="datetime", by="machineID")
 t["hrs_since_maint"] = (t["datetime"] - t["last_maint"]).dt.total_seconds() / 3600
-
+g = t.sort_values(["machineID", "datetime"]).groupby(["machineID", "last_maint"], dropna=False)
+for c in ["volt", "rotate", "pressure", "vibration"]:
+    t[c + "_24h"] = g[c].transform(lambda s: s.rolling(24, min_periods=1).mean())
 # label: failure within next 24h
 ft = f[key].drop_duplicates().assign(next_fail=lambda d: d["datetime"]).sort_values("datetime")
 t = pd.merge_asof(t, ft, on="datetime", by="machineID",
